@@ -5,11 +5,14 @@ Edit the content below, then run:  python3 -I build.py
 Every page shares one header and footer. Pages use relative links, so the same
 files work at www.monowhales.com and in a test sub-folder (e.g. hqrecords.io/mwtest1).
 """
+import hashlib
 from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SITE = "https://www.monowhales.com"
+# Changes whenever site.css does, so browsers never keep a stale copy.
+CSS_V = hashlib.sha1((ROOT / "css/site.css").read_bytes()).hexdigest()[:8]
 
 # ---------------------------------------------------------------- content
 SOCIAL = [
@@ -114,7 +117,7 @@ def head(title, desc, path, p):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap">
-<link rel="stylesheet" href="{p}css/site.css">
+<link rel="stylesheet" href="{p}css/site.css?v={CSS_V}">
 </head>
 <body>
 {ICONS}"""
@@ -169,8 +172,11 @@ document.addEventListener('click', function (ev) {{
   f.title = b.getAttribute('aria-label');
   f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
   f.allowFullscreen = true;
-  b.replaceChildren(f);
-  b.disabled = true;
+  /* Replace the whole button: a player inside a <button> never gets clicks. */
+  var box = document.createElement('div');
+  box.className = 'yt-player';
+  box.appendChild(f);
+  b.replaceWith(box);
 }});
 </script>
 </body>
