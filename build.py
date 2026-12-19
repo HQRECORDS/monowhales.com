@@ -22,35 +22,40 @@ SOCIAL = [
     ("X", "i-x", "https://x.com/monowhales"),
 ]
 
-# Release links go to song.link / album.link pages (one page listing every
-# streaming service). They replaced the old fanlink.to links, which are dead.
+# Every release links straight to Spotify, Apple Music and (where there is an
+# official video) YouTube. The old fanlink.to links are dead.
+SP = "https://open.spotify.com/"
+AM = "https://music.apple.com/ca/album/"
+YT = "https://www.youtube.com/watch?v="
+
 FEATURE = {
     "title": "Hear Me Out",
     "cover": "img/covers/hear-me-out.jpg",
-    "link": "https://song.link/ca/i/6772345518",
+    "link": SP + "track/0ODCczmWzeAEGCDuzmL1lY",
     "platforms": [
-        ("Spotify", "i-sp", "https://open.spotify.com/track/0ODCczmWzeAEGCDuzmL1lY"),
-        ("Apple Music", "i-am", "https://music.apple.com/ca/album/hear-me-out-single/6772345518"),
-        ("YouTube", "i-yt", "https://www.youtube.com/watch?v=qGhtXGpsY2s"),
+        ("Spotify", "i-sp", SP + "track/0ODCczmWzeAEGCDuzmL1lY"),
+        ("Apple Music", "i-am", AM + "hear-me-out-single/6772345518"),
+        ("YouTube", "i-yt", YT + "qGhtXGpsY2s"),
     ],
 }
 
+# (title, cover file, spotify, apple music, youtube video id or None)
 SINGLES = [
-    ("RICH$$$", "rich", "https://song.link/ca/i/6766975718"),
-    ("CTRL^^^", "ctrl", "https://song.link/ca/i/6766975710"),
-    ("New Threads", "new-threads", "https://song.link/ca/i/6766975717"),
-    ("Song 2", "song-2", "https://album.link/ca/i/6772349571"),
-    ("RWLYD", "rwlyd", "https://album.link/ca/i/6772297892"),
-    ("The Hand That Feeds", "the-hand-that-feeds", "https://album.link/ca/i/6772349538"),
-    ("Out With The Old", "out-with-the-old", "https://album.link/ca/i/6772343352"),
-    ("Real Love", "real-love", "https://album.link/ca/i/6772300079"),
-    ("Take It Back", "take-it-back", "https://album.link/ca/i/6769673490"),
+    ("RICH$$$", "rich", SP + "track/3i7W019bB3OuAlbK1ae0iP", AM + "tunnel-vision/6766975709?i=6766975718", "RNCwt-GADz8"),
+    ("CTRL^^^", "ctrl", SP + "track/5cpFZxFm6Ol88gbUIFDEeX", AM + "tunnel-vision/6766975709?i=6766975710", "IQzDUl0y8j8"),
+    ("New Threads", "new-threads", SP + "track/5fUIZeQjBzlidfMFKNQl1o", AM + "tunnel-vision/6766975709?i=6766975717", "Ye35vm-Di9E"),
+    ("Song 2", "song-2", SP + "album/5cJThR0EMaflCfc3JMLsfJ", AM + "song-2-single/6772349571", None),
+    ("RWLYD", "rwlyd", SP + "album/6cwAN4Xn2AikIwWTaWzUci", AM + "rwlyd-really-wanna-let-you-down-single/6772297892", "puDmlMsmjk0"),
+    ("The Hand That Feeds", "the-hand-that-feeds", SP + "album/3aPdBdsfnO8R0HKyO3cDhV", AM + "the-hand-that-feeds-single/6772349538", None),
+    ("Out With The Old", "out-with-the-old", SP + "album/00eougz5jklcyMymrNwwlO", AM + "out-with-the-old-single/6772343352", None),
+    ("Real Love", "real-love", SP + "album/1nLsL2i1eT0q6R6ArkcX3L", AM + "real-love-single/6772300079", "QPQKJBer1Z0"),
+    ("Take It Back", "take-it-back", SP + "album/0CFRwX4CtHrj2H5Xinsszg", AM + "take-it-back-single/6769673490", "NVNwxK1Ej6M"),
 ]
 
 ALBUMS = [
-    ("Tunnel Vision", "tunnel-vision", "https://album.link/ca/i/6766975709"),
-    ("Daytona Bleach", "daytona-bleach", "https://album.link/ca/i/6769673793"),
-    ("Control Freak", "control-freak", "https://album.link/ca/i/6769671779"),
+    ("Tunnel Vision", "tunnel-vision", SP + "album/7oTix5VgBJmTcUgsPRip82", AM + "tunnel-vision/6766975709", None),
+    ("Daytona Bleach", "daytona-bleach", SP + "album/28NUgP0IcUp3ePuD1Nm3U1", AM + "daytona-bleach/6769673793", None),
+    ("Control Freak", "control-freak", SP + "album/27PXmXk2mfk4Vvy1meviDu", AM + "control-freak-ep/6769671779", None),
 ]
 
 MAIN_VIDEO = ("qGhtXGpsY2s", "Hear Me Out [Official Video]")
@@ -145,8 +150,18 @@ def footer(p):
   </div>
 </footer>
 <script>
-/* Swap a video thumbnail for the YouTube player on click. */
 document.addEventListener('click', function (ev) {{
+  /* Release covers: tap to open the listen menu, tap elsewhere to close. */
+  var c = ev.target.closest('.rel-cover');
+  document.querySelectorAll('.rel.open').forEach(function (r) {{
+    if (!c || r !== c.parentNode) {{ r.classList.remove('open'); r.firstElementChild.setAttribute('aria-expanded', 'false'); }}
+  }});
+  if (c) {{
+    var open = c.parentNode.classList.toggle('open');
+    c.setAttribute('aria-expanded', open);
+    return;
+  }}
+  /* Swap a video thumbnail for the YouTube player on click. */
   var b = ev.target.closest('button.yt');
   if (!b) return;
   var f = document.createElement('iframe');
@@ -176,10 +191,23 @@ def yt(vid, title, big=False):
 
 
 def release_grid(items, p):
-    return "\n".join(
-        f'    <a class="rel" href="{u}" target="_blank" rel="noopener"><img src="{p}img/covers/{slug}.jpg" '
-        f'alt="{e(name)} cover art" loading="lazy" width="700" height="700"><span>{e(name)}</span></a>'
-        for name, slug, u in items)
+    # Cover = button. Hover (mouse) or tap (touch) reveals the listen menu over the art.
+    out = []
+    for name, slug, sp, am, vid in items:
+        links = [("Spotify", "i-sp", sp), ("Apple Music", "i-am", am)]
+        if vid:
+            links.append(("YouTube", "i-yt", YT + vid))
+        menu = "".join(
+            f'<a href="{u}" target="_blank" rel="noopener"><svg><use href="#{i}"/></svg>{n}</a>'
+            for n, i, u in links)
+        out.append(
+            f'    <div class="rel">\n'
+            f'      <button class="rel-cover" type="button" aria-expanded="false" aria-label="Listen to {e(name)}">'
+            f'<img src="{p}img/covers/{slug}.jpg" alt="{e(name)} cover art" loading="lazy" width="700" height="700"></button>\n'
+            f'      <div class="rel-menu" role="group" aria-label="Listen to {e(name)}">{menu}</div>\n'
+            f'      <span>{e(name)}</span>\n'
+            f'    </div>')
+    return "\n".join(out)
 
 
 # ---------------------------------------------------------------- pages
