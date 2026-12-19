@@ -300,8 +300,7 @@ def contact():
     cards = "\n".join(f"""  <section>
     <h2>{role}</h2>
     <p>{e(name)}</p>
-    <p><a href="mailto:{mail}">{mail}</a></p>
-    <a class="btn" href="mailto:{mail}">contact</a>
+    <p class="mail"><a href="mailto:{mail}">{mail}</a></p>
   </section>""" for role, name, mail in CONTACTS)
     return (head("Contact | MONOWHALES", "Management and publishing contacts for MONOWHALES.", "/contact/", p)
             + header(p, "contact") + f"""<main class="page">
